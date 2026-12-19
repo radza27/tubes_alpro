@@ -1,0 +1,404 @@
+#include <iostream>
+#include <string>    //untuk merubah bilangan numerik menjadi string menggunakan fungsi to_string() 
+#include <conio.h>    //untuk clear screen android/selain windows
+#include <cstdlib>    //untuk fungsi random
+using namespace std;
+
+int jumlah_mhs;    //jumlah mahasiswa total
+int indexProdi[6];    //jumlah mahasiswa per prodi
+
+struct mahasiswa    //mengandung atribut dari mahasiswa
+{
+    string nama, nim, prodi, kelas;
+};
+
+mahasiswa mhs[10000]; //array dari mahasiswa diberi limit
+
+string prodi[6] = {"Teknik Informatika","Sistem Informasi","Teknik Komputer","Ilmu Komputer","Teknologi Informasi","Rekayasa Perangkat Lunak"};
+string kodeProdi[6] = {"INFOR-","SISFOR-","TKOM-","IKOM-","TEKFOR-","RPL-"};
+//array untuk prodi dan kode prodinya
+
+void bersih()    //fungsi untuk membersihkan layar
+{
+    //system("cls");
+    clrscr();
+    /*  NOTE !!
+    khusus android gunakan clrscr()
+    dan buatlah system("cls") menjadi komentar
+    */
+}
+
+void skip()    //fungsi meminta konfirmasi dari user untuk melanjutkan program
+{
+    cin.ignore();
+    cout << "\npress Enter to continue";
+    cin.get();
+}
+
+void warning()    //pemberitahuan dari developer bahwa program ini masih beta
+{
+    cout << "!! Perhatian, Ini merupakan prototype\n   Versi final mungkin akan berbeda";
+    cout << "\n\n!! Masukan kata kunci \"alhamdulillah\"\n   untuk keluar dari program\n\n";
+    cout << "\n\n!! Versi ini masih beta \n"
+         << endl;
+}
+
+string kapital(string teks)    //fungsi untuk mengubah kalimat menjadi kapital
+{
+    for (char &c : teks)
+    {
+        c = toupper(c);
+    }
+    return teks;
+}
+
+string namaCewek()    //fungsi mengembalikan nama cewek acak
+{    // array nama depan
+    string namaDepan[50] = {
+        "Sari", "Ratna", "Dewi", "Ayu", "Putri", "Wulan", "Ningrum", "Raras", "Citra", "Arum",
+        "Rani", "Melati", "Lestari", "Sekar", "Rahayu", "Rina", "Mega", "Larasti", "Rembulan", "Anjani",
+        "Rengganis", "Kirana", "Yuni", "Larasati", "Dian", "Indah", "Risma", "Sinta", "Rika", "Tiara",
+        "Fina", "Maya", "Bella", "Dara", "Nisa", "Bunga", "Lina", "Elisa", "Nada", "Mira",
+        "Winda", "April", "Nadia", "Alya", "Tari", "Nirmala", "Vina", "Lia", "Hana", "Salsa"};
+    // array nama tengah
+    string namaTengah[50] = {
+        "Kartika", "Wulandari", "Puspita", "Handayani", "Kinasih", "Ningrum", "Ratrani", "Sukesi", "Jayanti", "Laksmi",
+        "Setyowati", "Pertiwi", "Anggraini", "Wening", "Ratri", "Cempaka", "Sundari", "Arimbi", "Sarasti", "Wahyuni",
+        "Prameswari", "Sukmawati", "Rahayu", "Cahyani", "Rukmini", "Sundari", "Lestari", "Rindang", "Anggun", "Prawita",
+        "Manik", "Pratiwi", "Asih", "Naraswari", "Rinanti", "Permatasari", "Weningtyas", "Ayuwangi", "Sasmita", "Pancarani",
+        "Utami", "Hayuning", "Juwita", "Artiwi", "Savitri", "Lestiyani", "Widuri", "Samudra", "Permata", "Sukma"};
+    // array nama belakang
+    string namaBelakang[50] = {
+        "Putri", "Wati", "Sari", "Lestari", "Handayani", "Rahmawati", "Puspitasari", "Anggraini", "Jayanti", "Ningrum",
+        "Kartikasari", "Pratiwi", "Wulandari", "Rahayu", "Kinasih", "Cahyani", "Utami", "Dewanti", "Laksmi", "Sukmawati",
+        "Sukesi", "Pertiwi", "Rukmini", "Ayuwangi", "Rinanti", "Savitri", "Larasati", "Ratrani", "Weningtyas", "Cempaka",
+        "Sundari", "Manik", "Juwita", "Sarasti", "Permatasari", "Lestiyani", "Sasmita", "Prawita", "Hayuning", "Anggun",
+        "Widyastuti", "Wahyuningsih", "Rindang", "Pancarani", "Permata", "Rinenggo", "Pudjiastuti", "Widuri", "Kartini", "Kusumawati"};
+    // melakukan fungsi rand() agar nama yang keluar acak
+    int d = rand() % 50;
+    int t = rand() % 50;
+    int b = rand() % 50;
+
+    return namaDepan[d] + " " + namaTengah[t] + " " + namaBelakang[b];
+}    //nilai kembalian(nama 3 kata) 
+
+int acakProdi(){    //fungsi untuk mengacak prodi
+return 1+(rand() % 6);
+}
+
+string nimAuto(int i){
+string noProdi = to_string(i);    //mengubah integer menjadi string
+if (i < 10){
+noProdi = "0" + noProdi;    // jika kode prodi < 10 maka di depan nya harus ada 0
+}
+i --;
+indexProdi[i]++;    // menambahkan jumlah mahasiswa per prodi karena nimnya sudah dibuat
+int j = indexProdi[i];
+string noMhs = to_string(j);
+if (j < 10){
+noMhs = "00" + noMhs;    // sama seperti kode prodi, kode indeks dari mahasiswa juga harus diawali 00 jika < 10 dan 0 jika < 100
+}
+else if(j < 100){
+noMhs = "0" + noMhs;
+}
+return "25" + noProdi + noMhs;
+}
+
+string prodiAuto(int i){    // memberikan nama prodi acak yang sesuai dengan kode pada NIM
+return prodi[i-1];
+}
+
+string kelasAuto(int i){     //fungsi untuk membuat kelas otomatis (A, B, C, dst.) 
+i--;
+char kKelas;
+int j = indexProdi[i]-1;
+int index = (j/10);    //masing2 kelas di beri limit 10 mahasiswa
+kKelas = 'A' + index;    // memberikan huruf dari kelas mis. A, B, dst. 
+return kodeProdi[i] + kKelas;
+}
+
+void tampilkan_data()    // menampilkan semua data mahasiswa
+{
+    bersih();
+    if (jumlah_mhs == 0)    // akan keluar jika belum ada mahasiswa
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+    }
+    else
+    {
+        cout << "menampilkan semua data ...\n\n";
+    }
+    for (int i = 0; i < jumlah_mhs; i++)    // looping untuk menampilkan semua data berdasarkan indeks pada jumlah_mhs
+    {
+        cout << "data ke-" << i + 1 << endl;
+        cout << "nama  : " << mhs[i].nama << endl;
+        cout << "nim   : " << mhs[i].nim << endl;
+        cout << "prodi : " << mhs[i].prodi << endl;
+        cout << "kelas : " << mhs[i].kelas << endl;
+        cout << "==============================" << endl;
+    }
+}
+
+void tambahAuto(int jumlah){    //fitur auto agar membuat data dummy tidak manual
+for(int i = 0; i < jumlah; i++){
+int j = acakProdi();
+mhs[i].nama = namaCewek();
+mhs[i].nim = nimAuto(j);
+mhs[i].prodi = prodiAuto(j);
+mhs[i].kelas = kelasAuto(j);
+jumlah_mhs++;
+}
+}
+
+void tambahMhs()    // menambahkan data mahasiswa berdasarkam inputan user
+{
+    bersih();
+    string pilihan, nama, nim, prodi, kelas;
+    
+    
+    for (int i = jumlah_mhs; i < sizeof(mhs) / sizeof(mahasiswa); i++)    // dibuat looping agar dapat membuat beberapa data mahasiswa sekaligus
+    {
+        cout << "data mahasiswa yang ke-" << i + 1 << endl;
+        cout << "masukan nama mahasiswa: ";
+        cin.ignore();
+        getline(cin, nama);
+        mhs[i].nama = nama;
+        cout << "masukan nim: ";
+        getline(cin, nim);
+        mhs[i].nim = nim;
+        cout << "masukan prodi: ";
+        getline(cin, prodi);
+        mhs[i].prodi = prodi;
+        cout << "masukan kelas: ";
+        getline(cin, kelas);
+        mhs[i].kelas = kelas;
+        cout << "mau menambahkan lagi? (y/n)" << endl;    // konfirmasi apakah ingin membuat data baru lagi
+        cin >> pilihan;
+        jumlah_mhs++;
+        if (pilihan == "n" || pilihan == "N")
+        {
+            break;
+        }
+    }
+    cout << "data berhasil ditambahkan!\n";
+    skip();
+}
+
+void ubahMhs()
+{
+    int no;
+    string temp;
+    bersih();
+    
+    if (jumlah_mhs == 0)
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+    }
+    else{
+    tampilkan_data();
+    cout << "\npilih index data yang ingin di ubah : ";
+    cin >> no;
+    no --;
+    bersih();
+    cout << "silakan ubah sesuka hati\n";
+    cout << "tekan Enter jika tidak ingin mengubah\n";
+    cout << "nama lama  : " << mhs[no].nama << endl;
+    cout << "nama baru  : ";
+    cin.ignore();
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].nama = temp;
+    
+    cout << "nim lama   : " << mhs[no].nim << endl;
+    cout << "nim baru   : ";
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].nim = temp;
+    
+    cout << "prodi lama : " << mhs[no].prodi << endl;
+    cout << "prodi baru : ";
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].prodi = temp;
+    
+    cout << "kelas lama : " << mhs[no].kelas << endl;
+    cout << "kelas baru : ";
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].kelas = temp;
+    
+    cout << "\nPerubahan data telah tersimpan" << endl;
+    }
+    skip();
+}
+void cariNIM(string nim)
+{
+    bool ketemu = false;
+    for (int i = 0; i < sizeof(mhs) / sizeof(mahasiswa); i++)
+    {
+        if (mhs[i].nim == nim)
+        {
+            ketemu = true;
+            cout << "data ditemukan!" << endl;
+            cout << mhs[i].nama << endl;
+            cout << mhs[i].nim << endl;
+            cout << mhs[i].kelas << endl;
+            cout << mhs[i].prodi << endl;
+        }
+    }
+    if (ketemu == false)
+    {
+        cout << "\ndata tidak ditemukan!" << endl;
+    }
+    skip();
+}
+
+void cariNama(string nama)
+{
+    nama = kapital(nama);
+    bool ketemu = false;
+    for (int i = 0; i < sizeof(mhs) / sizeof(mahasiswa); i++)
+    {
+        if (kapital(mhs[i].nama) == nama)
+        {
+            ketemu = true;
+            cout << "data ditemukan!" << endl;
+            cout << mhs[i].nama << endl;
+            cout << mhs[i].nim << endl;
+            cout << mhs[i].kelas << endl;
+            cout << mhs[i].prodi << endl;
+        }
+    }
+    if (ketemu == false)
+    {
+        cout << "\ndata tidak ditemukan!" << endl;
+    }
+    skip();
+}
+
+void cariMhs()
+{
+    struct carimhs
+    {
+        string nama, nim, pilihan;
+    };
+    carimhs cari;
+
+    bersih();
+
+    cout << "ini adalah menu untuk mencari mahasiswa:\n";
+    cout << "cari berdasarkan:\n";
+    cout << "1.Nim\n";
+    cout << "2.Nama\n";
+
+    cout << "pilih menu : ";
+    cin >> cari.pilihan;
+    if (cari.pilihan == "1")
+    {
+        cout << "\nmasukan nim mahasiswa : ";
+        cin >> cari.nim;
+        cariNIM(cari.nim);
+    }
+    else if (cari.pilihan == "2")
+    {
+        cout << "\nmasukan nama mahasiswa : ";
+        cin >> cari.nama;
+        cariNama(cari.nama);
+    }
+    else
+    {
+        cout << "\npilhan tidak ditemukan\n";
+        skip();
+    }
+}
+
+void hapusMhs()
+{
+    int no;
+    bersih();
+    if (jumlah_mhs == 0)
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+    }
+    else{
+    tampilkan_data();
+    cout << "masukan index ke berapa yang ingin dihapus: ";
+    cin >> no;
+    no --;
+    for (int i = no; i < jumlah_mhs; i++){
+    mhs[i].nama = mhs[i+1].nama;
+    mhs[i].nim = mhs[i+1].nim;
+    mhs[i].prodi = mhs[i+1].prodi;
+    mhs[i].kelas = mhs[i+1].kelas;
+    }
+    jumlah_mhs--;
+    cout << "\nData berhasil dihapus\n";
+    }
+    skip();
+}
+
+void menu()
+{
+    string pilihan;
+    bersih();
+    cout << "selamat datang!" << endl;
+    cout << "apakah ingin menggunakan data dummy? (y/n)" << endl;
+    cin >> pilihan;
+    if (pilihan == "y" || pilihan == "Y")
+    {
+    int jumlah;
+    cout << "berapa banyak data dummy yang ingin ditambahkan : ";
+    cin >> jumlah;
+        tambahAuto(jumlah);
+        cout << "\ndata dummy telah ditambahkan!" << endl;
+    }
+    skip();
+    do
+    {
+        bersih();
+        warning();
+
+        cout << "pilih menu dibawah ini!\n";
+        cout << "1. tambah mahasiswa baru\n";
+        cout << "2. ubah data mahasiswa\n";
+        cout << "3. cari mahasiswa\n";
+        cout << "4. hapus data mahasiswa\n";
+        cout << "5. tampilkan semua data\n";
+        cout << "pilihan: ";
+        cin >> pilihan;
+        if (pilihan == "1")
+        {
+            tambahMhs();
+        }
+        else if (pilihan == "2")
+        {
+            ubahMhs();
+        }
+        else if (pilihan == "3")
+        {
+            cariMhs();
+        }
+        else if (pilihan == "4")
+        {
+            hapusMhs();
+        }
+        else if (pilihan == "5")
+        {
+            tampilkan_data();
+            skip();
+        }
+        else
+        {
+            if (pilihan != "alhamdulillah")
+            {
+                cout << "pilihan tidak valid!\n";
+                skip();
+            }
+        }
+    } while (pilihan != "alhamdulillah");
+}
+
+int main()
+{
+    menu();
+    cout << "program berjalan dengan sukses!\n";
+    skip();
+
+    return 0;
+}
