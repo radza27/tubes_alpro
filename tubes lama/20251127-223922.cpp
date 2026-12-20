@@ -1,0 +1,1169 @@
+#include <iostream>
+#include <fstream>
+#include <string>    //untuk merubah bilangan numerik menjadi string menggunakan fungsi to_string() 
+#include <conio.h>    //untuk clear screen android/selain windows
+#include <cstdlib>    //untuk fungsi random
+using namespace std;
+
+const int batas = 987978;
+bool hapusJenis = false, ubah_hapus = false;
+int jumlah_mhs;    //jumlah mahasiswa total
+int indexTemp;
+int indexProdi[batas];
+string tempIsi[batas];    //jumlah mahasiswa per prodi
+string tempData[batas];
+
+struct mahasiswa    //mengandung atribut dari mahasiswa
+{
+    string nama, nim, jurusan, prodi, kelas;
+    char gender;
+    int umur, tahun;
+    float ipk;
+};
+
+mahasiswa mhs[batas]; //array dari mahasiswa diberi limit
+
+string jurusan[6] = {"Informatika","Teknik","Kesehatan","Hukum","Ilmu Budaya","Ekonomi dan Bisnis"};
+string prodi[36] = {"Teknik Informatika","Sistem Informasi","Teknik Komputer","Ilmu Komputer",
+    "Teknologi Informasi","Rekayasa Perangkat Lunak","Teknik Mesin","Teknik Sipil","Teknik Elektro",
+    "Teknik Industri","Perancangan Manufaktur","Perancangan Arsitektur","Kedokteran","Keperawatan",
+    "Kebidanan","Kesehatan Masyarakat","Ahli Gizi","Farmasi","Ilmu Hukum","Hukum Pidana","Hukum Perdata",
+    "Hukum Tata Negara","Hukum Administrasi Negara","Hukum Internasional","Sastra Indonesia",
+    "Sastra Inggris","Sastra Jawa","Sastra Sunda","Sastra Jepang","Sastra Arab","Manajemen","Akuntansi",
+    "Ekonomi Pembangunan","Bisnis Digital","Kewirausahaan","Keuangan dan Perbankan",};
+string kodeProdi[36] = {"INFOR-","SISFOR-","TKOM-","IKOM-","TINFOR-","RPL-","TM-","TSIP-","ELEK-","INDUS-",
+    "MANUF-","ARSI-","KDR-","KPR-","KBD-","KESMAS-","AGZ-","FARM-","IHUM-","HPID-","HPDT-","TANEG-","ADNEG-","HI-",
+    "SASIND-","SASING-","SASWA-","SASDA-","SASJEP-","SASARB-","MNJ-","AKT-","EKPBG-","BISDIG-","KWRUS-","KEUPBA-"};
+//array untuk prodi dan kode prodinya
+
+void bersih()    //fungsi untuk membersihkan layar
+{
+    //system("cls");
+    clrscr();
+    /*  NOTE !!
+    khusus android gunakan clrscr()
+    dan buatlah system("cls") menjadi komentar
+    */
+}
+
+void skip()    //fungsi meminta konfirmasi dari user untuk melanjutkan program
+{
+    //cin.ignore();
+    cout << "\npress Enter to continue";
+    cin.get();
+}
+
+void warning()    //pemberitahuan dari developer bahwa program ini masih beta
+{
+    cout << "!! Perhatian, Ini merupakan versi beta\n   Versi final mungkin akan berbeda\n\n";
+    cout << "!! Versi saat ini: v1.7\n" << endl;
+}
+
+void invalid(){
+    cout << "\nPilihan Tidak Valid!\n";
+    cout << "Harap masukan input sesuai perintah!\n";
+}
+
+// ==============  FUNGSI ALAT BANTU
+
+string kapital(string teks)    //fungsi untuk mengubah kalimat menjadi kapital
+{
+    for (char &c : teks)
+    {
+        if (c >= 'a' && c <= 'z') {  // jika huruf kecil
+            c = c - 32;              // ubah ke huruf besar
+        }
+    }
+    return teks;
+}
+
+bool cumaAngka(string teks) {
+    if (teks.empty()) return false;
+    for (char c : teks) 
+    {
+        if (c < '0' || c > '9')
+        {
+            return false;
+        }    
+    }
+    return true;
+}
+
+bool cumaHuruf(string teks) 
+{
+    if (teks.empty()) return false;
+    for (char c : teks) 
+    {
+        if (c == ' ') continue;
+        if (c >= 'A' && c <= 'Z') continue;
+        if (c >= 'a' && c <= 'z') continue;
+        return false;
+    }
+    return true;
+}
+
+int keIntejer(string teks) 
+{
+    int hasil = 0;
+    for (char c : teks) 
+    {
+        int digit = c - '0';       
+        hasil = hasil * 10 + digit; 
+    }
+    return hasil;
+}
+
+string keSetring(int angka) 
+{
+    string teks;
+    if (angka == 0) return "0";
+    while (angka > 0) 
+    {
+        int digit = angka % 10;
+        teks = char('0' + digit);
+        angka /= 10;
+    }
+    string hasil = "";
+    for (int i = teks.size() - 1; i >= 0; i--) 
+    {
+        hasil += teks[i];
+    }
+    return hasil;
+}
+
+// ==============  FUNGSI SIMPAN DAN MUAT DATA
+
+void muat_data() {
+    ifstream file("data.txt");
+    
+    if (!file.is_open()) {
+        cout << "File belum ada, mulai dari kosong.\n";
+        skip();
+        return;
+    }
+    
+    while (true) {
+        if (!getline(file, mhs[jumlah_mhs].nama)){
+            break;}
+            
+        file >> mhs[jumlah_mhs].gender;
+        file >> mhs[jumlah_mhs].umur;
+        file >> mhs[jumlah_mhs].tahun;
+        file >> mhs[jumlah_mhs].ipk;
+        file.ignore();
+        getline(file, mhs[jumlah_mhs].nim);
+        getline(file, mhs[jumlah_mhs].jurusan);
+        getline(file, mhs[jumlah_mhs].prodi);
+        getline(file, mhs[jumlah_mhs].kelas);
+        
+        jumlah_mhs++;
+    }
+    file.close();
+}
+
+void simpan_data() {
+    ofstream file("data.txt");
+
+    for (int i = 0; i < jumlah_mhs; i++) {
+        file << mhs[i].nama << "\n";
+        file << mhs[i].gender << "\n";
+        file << mhs[i].umur << "\n";
+        file << mhs[i].tahun << "\n";
+        file << mhs[i].ipk << "\n";
+        file << mhs[i].nim << "\n";
+        file << mhs[i].jurusan << "\n";
+        file << mhs[i].prodi << "\n";
+        file << mhs[i].kelas << "\n";
+    }
+
+    file.close();
+}
+
+// ==============  DATA DUMMY NAMA PRODI DAN KODE KELAS
+
+string namaCewek()    //fungsi mengembalikan nama cewek acak
+{    // array nama depan
+        string namaDepan[50] = {
+    "Aaliyah","Adelina","Adinda","Alesha","Alisha",
+    "Ameera","Anindya","Arsya","Aurelia","Azzahra",
+    "Bella","Caitlyn","Callista","Carissa","Celine",
+    "Chelsea","Chika","Claire","Cindy","Dahlia",
+    "Davina","Delisha","Eileen","Elora","Evelyn",
+    "Fadhila","Fanny","Felisha","Gisella",
+    "Haura","Indira","Jasmine","Kayla","Keira",
+    "Lavina","Livia","Maura","Meisya","Nadira",
+    "Nayla","Nayrina","Priscilla","Qianna","Rania",
+    "Safira","Salma","Talitha","Vania","Zahira"
+};
+
+    // array nama tengah
+    string namaTengah[50] = {
+    "Alya", "Anisa", "Aqeela", "Ardita", "Adiva",
+    "Belinda", "Berliana", "Cahaya", "Cassandra", "Ceria",
+    "Damaira", "Dewinta", "Eriska", "Elvira", "Elmira",
+    "Farella", "Fathia", "Fiorenza", "Ghania", "Grisel",
+    "Hafiza", "Hanifa", "Hazel", "Indah", "Isvara",
+    "Jelita", "Jeliana", "Kadira", "Kamila", "Larissa",
+    "Lunaria", "Mahira", "Malika", "Nailah", "Nadifa",
+    "Nayesha", "Olivia", "Orlin", "Pavita", "Qaisya",
+    "Qanita", "Rafaela", "Ravina", "Samira", "Salsabila",
+    "Tazkia", "Tsurayya", "Valerie", "Zalina", "Zamira"
+};
+    // array nama belakang
+    string namaBelakang[50] = {
+    "Anindita", "Azzahra", "Bahriyani", "Cendikia", "Damayanti",
+    "Ekananda", "Fatimah", "Ghassani", "Harumi", "Iskandari",
+    "Juwita", "Kartasasmita", "Lestari", "Maheswari", "Nandita",
+    "Oktaviani", "Prameswari", "Qalbi", "Rachmania", "Sakinah",
+    "Syahira", "Tandriyani", "Utami", "Virdiana", "Widiastuti",
+    "Yasminah", "Zhafira", "Nirmala", "Putriyana", "Rahayu",
+    "Anggraeni", "Auliansyah", "Kusumadewi", "Muliani", "Najmira",
+    "Permatasari", "Ramadhani", "Suryani", "Tiara", "Ulfa",
+    "Wulaningrum", "Yuliani", "Ardiyani", "Sarasvati", "Maulida",
+    "Azkiya", "Nurjannah", "Kiranasari", "Safitri", "Rahmania"
+};
+    // melakukan fungsi rand() agar nama yang keluar acak
+    int d = rand() % 50;
+    int t = rand() % 50;
+    int b = rand() % 50;
+
+    return namaDepan[d] + " " + namaTengah[t] + " " + namaBelakang[b];
+}    //nilai kembalian(nama 3 kata) 
+
+string namaCowok(){
+    string namaDepan[50] = {
+    "Rizky", "Farel", "Dimas", "Reza", "Rafli",
+    "Fauzan", "Ilham", "Naufal", "Hilmi", "Gilang",
+    "Arya", "Bagas", "Putra", "Raka", "Fadlan",
+    "Hanif", "Zidan", "Syahrul", "Aksa", "Fathan",
+    "Javier", "Rafi", "Kevin", "Yusuf", "Adriel",
+    "Abian", "Marvel", "Hafiz", "Devan", "Nixon",
+    "Rayhan", "Iqbal", "Daiva", "Mustamiin", "Rapa",
+    "Darren", "Selvino", "Kaysan", "Ariel", "Vano",
+    "Aryo", "Zaki", "Arvino", "Firo", "Kendra",
+    "Naldo", "Revan", "Vernando", "Aksal", "Kenzo"};
+    
+    string namaTengah[50] = {
+    "Aditya", "Pratama", "Bintang", "Maulana", "Saputra",
+    "Alfarizi", "Ramdhan", "Wirawan", "Nugraha", "Pranata",
+    "Satria", "Kusuma", "Mahendra", "Eka", "Dharma",
+    "Wibowo", "Sentosa", "Fadhillah", "Yudha", "Raihan",
+    "Ananda", "Fakhri", "Fauzi", "Kurniawan", "Wicaksono",
+    "Naufani", "Gumilang", "Aryasena", "Dwi", "Tri",
+    "Jatmiko", "Utama", "Adnan", "Fariq", "Haikal",
+    "Ramadhan", "Najib", "Rizqullah", "Satriyo", "Sanjaya",
+    "Fayyadh", "Akmal", "Arfandi", "Wisesa", "Alamsyah",
+    "Prakoso", "Fathur", "Haqqi", "Aryaputra", "Dirgantara"};
+    
+    string namaBelakang[50] = {
+    "Altaira", "Mahesya", "Ardava", "Nayandra", "Pradipta",
+    "Ravindra", "Alviano", "Maheswara", "Evander", "Aleyandro",
+    "Zafran", "Ravenzo", "Averin", "Elvano", "Ferland",
+    "Marcellio", "Agnar", "Devansyah", "Xavero", "Almero",
+    "Brayandra", "Daviano", "Ranzio", "Kairuva", "Arvento",
+    "Revano", "Skyandra", "Raynero", "Fiorenzo", "Valiano",
+    "Sanjero", "Ardiano", "Zaviano", "Erlandio", "Alvarino",
+    "Navaro", "Kenrivo", "Ezandro", "Vandero", "Ravino",
+    "Diorenzo", "Averio", "Syandero", "Maevandro", "Renanto",
+    "Zaynara", "Arseno", "Kalvero", "Caviro", "Ranvero"};
+
+    int d = rand() % 50;
+    int t = rand() % 50;
+    int b = rand() % 50;
+
+    return namaDepan[d] + " " + namaTengah[t] + " " + namaBelakang[b];
+}
+
+int acakJurusan(){    //fungsi untuk mengacak prodi
+return (rand() % 6);
+}
+
+int acakProdi(int i){
+return (6*i) + (rand()%6) + 1;
+}
+
+int acakTahun(){
+return 1+(rand() % 4);
+}
+
+int ganjilGenap(){
+return rand() % 2;
+}
+
+char genderAuto(int i){
+if (i == 1) return 'L';
+else return 'P';
+}
+
+string jurusanAuto(int i){
+return jurusan[i];
+}
+
+int tahunAuto(int i){
+if (i == 1) return 2025;
+if (i == 2) return 2024;
+if (i == 3) return 2023;
+else return 2022;
+}
+
+int umurAuto(int i){
+if (i == 1) return 17 + rand() % 3;
+if (i == 2) return 18 + rand() % 3;
+if (i == 3) return 19 + rand() % 3;
+else return 20 + rand() % 3;
+}
+
+string namaAuto(int i){
+if (i == 1) return namaCowok();
+else return namaCewek();
+}
+
+string nimAuto(int i, int k){
+k -= 2000;
+string noTahun = to_string(k);
+string noProdi = to_string(i);    //mengubah integer menjadi string
+if (i < 10){
+noProdi = "0" + noProdi;    // jika kode prodi < 10 maka di depan nya harus ada 0
+}
+i --;
+indexProdi[i]++;    // menambahkan jumlah mahasiswa per prodi karena nimnya sudah dibuat
+int j = indexProdi[i];
+string noMhs = to_string(j);
+if (j < 10){
+noMhs = "00" + noMhs;    // sama seperti kode prodi, kode indeks dari mahasiswa juga harus diawali 00 jika < 10 dan 0 jika < 100
+}
+else if(j < 100){
+noMhs = "0" + noMhs;
+}
+return noTahun + noProdi + noMhs;
+}
+
+string prodiAuto(int i){    // memberikan nama prodi acak yang sesuai dengan kode pada NIM
+return prodi[i-1];
+}
+
+string kelasAuto(int i){     //fungsi untuk membuat kelas otomatis (A, B, C, dst.) 
+i--;
+char kKelas;
+int j = indexProdi[i]-1;
+int index = (j/10);    //masing2 kelas di beri limit 10 mahasiswa
+kKelas = 'A' + index;    // memberikan huruf dari kelas mis. A, B, dst. 
+return kodeProdi[i] + kKelas;
+}
+
+float ipkAuto(){
+int i = (rand() % 400);
+for (i; i < 250; i += 100);
+if(i % 10 == 0) i++;
+float f = i;
+return f/100;
+}
+
+void clearTemp(){
+    for (int i = 999; i > 0; i--){
+    tempIsi[i-1] = tempIsi[i];
+    }
+}
+
+void clearTempData(){
+    for (int i = 999; i > 0; i--){
+    tempData[i-1] = tempData[i];
+    }
+}
+
+// ==============  FUNGSI MENAMPILKAN DATA
+
+void daftar_data(string jenis, int pilihan){
+    bersih();
+    clearTempData();
+    indexTemp = 0;
+    cout << "menampilkan data " << jenis << " " << tempIsi[pilihan-1] << endl << endl;
+    for (int i = 0; i < jumlah_mhs; i++){
+        bool cocok = false;
+        if ((jenis == "kelas") && (mhs[i].kelas == tempIsi[pilihan-1])){
+            cocok = true;
+        }
+        else if ((jenis == "prodi") && (mhs[i].prodi == tempIsi[pilihan-1])){
+            cocok = true;
+        }
+        else if ((jenis == "jurusan") && (mhs[i].jurusan == tempIsi[pilihan-1])){
+            cocok = true;
+        }
+        else if ((jenis == "angkatan") && (to_string(mhs[i].tahun) == tempIsi[pilihan-1])){
+            cocok = true;
+        }
+        else if ((jenis == "umur") && (to_string(mhs[i].umur) == tempIsi[pilihan-1])){
+            cocok = true;
+        }
+        if (cocok){
+            tempData[indexTemp] = mhs[i].nim;
+        cout << "data ke-" << indexTemp+1 << endl;
+        cout << "Nama     : " << mhs[i].nama << endl;
+        cout << "Gender   : " << mhs[i].gender << endl;
+        cout << "Umur     : " << mhs[i].umur << " tahun" << endl;
+        cout << "Angkatan : " << mhs[i].tahun << endl;
+        cout << "NIM      : " << mhs[i].nim << endl;
+        cout << "Jurusan  : " << mhs[i].jurusan << endl;
+        cout << "Prodi    : " << mhs[i].prodi << endl;
+        cout << "Kelas    : " << mhs[i].kelas << endl;
+        cout << "IPK      : " << mhs[i].ipk << endl;
+        cout << "==============================" << endl;
+            indexTemp++;
+        }
+    }
+}
+
+void daftar_isi(string jenis){
+    bersih(); 
+    clearTemp();
+    int input;
+    string temp;
+    bool beda;
+    indexTemp = 0;
+    cout << "silakan pilih " << jenis << endl << endl;
+    
+    for (int i = 0; i < jumlah_mhs; i++)
+    {
+        beda = false;
+        if ((jenis == "kelas") && (mhs[i].kelas != mhs[i+1].kelas)){
+            temp = mhs[i].kelas;
+            beda = true;
+        }
+        else if ((jenis == "prodi") && (mhs[i].prodi != mhs[i+1].prodi)){
+            temp = mhs[i].prodi;
+            beda = true;
+        }
+        else if ((jenis == "jurusan") && (mhs[i].jurusan != mhs[i+1].jurusan)){
+            temp = mhs[i].jurusan;
+            beda = true;
+        }
+        else if ((jenis == "angkatan") && (mhs[i].tahun != mhs[i+1].tahun)){
+            temp = keSetring(mhs[i].tahun);
+            beda = true;
+        }
+        else if ((jenis == "umur") && (mhs[i].umur != mhs[i+1].umur)){
+            temp = keSetring(mhs[i].umur);
+            beda = true;
+        }
+        for (int j = 0; j <= indexTemp; j++){
+            if (tempIsi[j] == temp){
+                beda = false;
+                break;
+            }
+        }
+        if (beda){
+            cout << indexTemp+1 << ". " << temp << endl;
+            tempIsi[indexTemp] = temp;
+            indexTemp++;
+        }
+    }    
+    cout << indexTemp+1 << ". Kembali ke menu utama" << endl;
+    if(hapusJenis) return;
+    cout << "\nmasukan pilihan : ";
+    getline(cin, temp);
+    if (!cumaAngka)
+    {
+        invalid();
+        ubah_hapus = 0;
+        return;
+    }
+    input = keIntejer(temp);
+    if((input < 1) || (input > indexTemp+1))
+    {
+        invalid();
+        ubah_hapus = 0;
+        return;
+    }
+    else if (input == indexTemp+1)
+    {
+        //bersih();
+        return;
+    }
+    daftar_data(jenis, input);
+}
+
+void tampilkan_semua()
+{
+    bersih();
+    cout << "menampilkan semua data ...\n\n";
+    for (int i = 0; i < jumlah_mhs; i++)    // looping untuk menampilkan semua data berdasarkan indeks pada jumlah_mhs
+    {
+        cout << "data ke-" << i + 1 << endl;
+        cout << "Nama     : " << mhs[i].nama << endl;
+        cout << "Gender   : " << mhs[i].gender << endl;
+        cout << "Umur     : " << mhs[i].umur << " tahun" << endl;
+        cout << "Angkatan : " << mhs[i].tahun << endl;
+        cout << "NIM      : " << mhs[i].nim << endl;
+        cout << "Jurusan  : " << mhs[i].jurusan << endl;
+        cout << "Prodi    : " << mhs[i].prodi << endl;
+        cout << "Kelas    : " << mhs[i].kelas << endl;
+        cout << "IPK      : " << mhs[i].ipk << endl;
+        cout << "==============================" << endl;
+    }
+}
+
+void tampilkan_data(){
+    bersih();
+    string pilihan;
+    if (jumlah_mhs == 0)    // akan keluar jika belum ada mahasiswa
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+        skip();
+        return;
+    }
+    cout << "silakan pilih jenis tampilan data" << endl;
+    cout << "1. Tampilkan semua (awas ngeleg)" << endl;
+    cout << "2. Tampilkan berdasarkan kelas" << endl;
+    cout << "3. Tampilkan berdasarkan prodi" << endl;
+    cout << "4. Tampilkan berdasarkan jurusan" << endl;
+    cout << "5. Tampilkan berdasarkan angkatan" << endl;
+    cout << "6. Tampilkan berdasarkan umur" << endl;
+    cout << "7. Kembali ke menu utama" << endl;
+    cout << "pilihan : ";
+    getline(cin, pilihan);
+    if (pilihan == "1") {
+    tampilkan_semua();
+    }
+        else if (pilihan == "2") daftar_isi("kelas");
+        else if (pilihan == "3") daftar_isi("prodi");
+        else if (pilihan == "4") daftar_isi("jurusan");
+        else if (pilihan == "5") daftar_isi("angkatan");
+        else if (pilihan == "6") daftar_isi("umur");
+        else if (pilihan == "7") 
+        {
+            ubah_hapus = 0;
+            hapusJenis = 0;
+            skip();
+            return;
+        }
+    else
+    {
+        invalid();
+        skip();
+        ubah_hapus = 0;
+        hapusJenis = 0;
+        return;
+    }
+    if ((hapusJenis) || (ubah_hapus)) return;
+    skip();
+}
+
+bool cekNim(string nim){
+if(jumlah_mhs == 0) return false;
+for(int i = 0; i < jumlah_mhs; i++)
+    {
+        if(mhs[i].nim == nim) 
+        {
+            return false;
+        }
+    }
+return true;
+}
+
+void error(){
+    cout << "\nERROR !!\n";
+    cout << "Gagal menambahkan data Mahasiswa\n";
+    cout << "TRY AGAIN WITH ANOTHER INPUT PLEASE !!\n\n";
+}
+
+void tambahManual()    // menambahkan data mahasiswa berdasarkam inputan user
+{
+    bersih();
+    string pilihan, nama, nim, prodi, kelas;
+    
+    
+    for (int i = jumlah_mhs; i < sizeof(mhs) / sizeof(mahasiswa); i++)    // dibuat looping agar dapat membuat beberapa data mahasiswa sekaligus
+    {
+        cout << "data mahasiswa yang ke-" << i + 1 << endl;
+        cout << "masukan nama mahasiswa: ";
+        cin.ignore();
+        getline(cin, nama);
+        mhs[i].nama = nama;
+        cout << "masukan nim: ";
+        getline(cin, nim);
+        cekNim(nim);
+        if (!cekNim(nim) && jumlah_mhs > 0){
+        error();
+        cout << "NIM ini sudah digunakan, silakan masukan NIM lain.\n";
+        return;
+        }
+        mhs[i].nim = nim;
+        cout << "masukan prodi: ";
+        getline(cin, prodi);
+        mhs[i].prodi = prodi;
+        cout << "masukan kelas: ";
+        getline(cin, kelas);
+        mhs[i].kelas = kelas;
+        cout << "mau menambahkan lagi? (y/n)" << endl;    // konfirmasi apakah ingin membuat data baru lagi
+        cin >> pilihan;
+        jumlah_mhs++;
+        if (pilihan == "n" || pilihan == "N")
+        {
+            break;
+        }
+        else if(pilihan != "y" || pilihan != "Y"){
+            invalid();
+            cout << "\ndata berhasil ditambahkan!\n";
+            return;
+        }
+    }
+    cout << "\ndata berhasil ditambahkan!\n";
+}
+
+void tambahAuto(){    //fitur auto agar membuat data dummy tidak manual
+int jumlah;
+bersih();
+    cout << "masukan jumlah data dummy yang ingin ditambahkan (max. 100)\n";
+    cout  << "jumlah  : ";
+    cin >> jumlah;
+    if(jumlah > 100) {
+        cout << "\njangan banyak2 boss nanti ngeleg\n";
+        return;
+    }
+    bersih();
+    cout << "\nsebanyak " << jumlah << " data dummy berhasil ditambahkan\n";
+    jumlah += jumlah_mhs;
+for(int i = jumlah_mhs; i < jumlah; i++){
+    int j = acakJurusan();
+    int k = ganjilGenap();
+    int l = acakTahun();
+    int m = acakProdi(j);
+    mhs[i].nama = namaAuto(k);
+    mhs[i].gender = genderAuto(k);
+    mhs[i].umur = umurAuto(l);
+    mhs[i].tahun = tahunAuto(l);
+    mhs[i].nim = nimAuto(m,tahunAuto(l));
+    mhs[i].jurusan = jurusanAuto(j);
+    mhs[i].prodi = prodiAuto(m);
+    mhs[i].kelas = kelasAuto(m);
+    mhs[i].ipk = ipkAuto();
+    jumlah_mhs++;
+}
+}
+void tambahMhs(){
+string pilihan;
+bersih();
+cout << "Pilih metode tambah data\n";
+cout << "1. Tambah data satuan (manual)\n";
+cout << "2. Tambah data dummy (otomatis)\n";
+cout << "3. Kembali ke menu utama\n";
+cout << "\npilihan : ";
+getline(cin, pilihan);
+if(pilihan == "1") tambahManual();
+else if(pilihan == "2") tambahAuto();
+else if(pilihan == "3") return;
+else{
+invalid();
+skip();
+return;
+}
+skip();
+}
+
+void ubahMhs()
+{
+    int no;
+    ubah_hapus = true;
+    string temp;
+    bersih();
+    
+    if (jumlah_mhs == 0)
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+    }
+    else{
+    tampilkan_data();
+    cout << ubah_hapus << endl;
+    if (!ubah_hapus) return;
+    cout << "\npilih index data yang ingin di ubah : ";
+    getline(cin, temp);
+    if (!cumaAngka(temp))
+    {
+        invalid();
+        skip();
+        return;
+    }
+    if (indexTemp > 0){
+        if(no > indexTemp){
+        invalid();
+        skip();
+        return;
+        }
+        for(int i = 0; i < jumlah_mhs; i++){
+            if (mhs[i].nim == tempData[no-1]){
+                no = i+1;
+                cout << no << endl;
+                break;
+            }
+        }
+    }
+    if((no < 1) || (no > jumlah_mhs)){
+        invalid();
+        skip();
+        return;
+    }
+    no --;
+    bersih();
+    cout << no << endl;
+    cout << "silakan ubah sesuka hati\n";
+    cout << "tekan Enter jika tidak ingin mengubah\n\n";
+    cout << "nama lama  : " << mhs[no].nama << endl;
+    cout << "nama baru  : ";
+    cin.ignore();
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].nama = temp;
+    
+    cout << "nim lama   : " << mhs[no].nim << endl;
+    cout << "nim baru   : ";
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].nim = temp;
+    
+    cout << "prodi lama : " << mhs[no].prodi << endl;
+    cout << "prodi baru : ";
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].prodi = temp;
+    
+    cout << "kelas lama : " << mhs[no].kelas << endl;
+    cout << "kelas baru : ";
+    getline(cin, temp);
+    if (!temp.empty()) mhs[no].kelas = temp;
+    
+    cout << "\n\nPerubahan data telah tersimpan\n" << endl;
+    }
+    indexTemp = 0;
+    ubah_hapus = false;
+    skip();
+}
+void cariNIM(string nim)
+{
+    bool ketemu = false;
+    for (int i = 0; i < sizeof(mhs) / sizeof(mahasiswa); i++)
+    {
+        if (mhs[i].nim == nim)
+        {
+            ketemu = true;
+            cout << "data ditemukan!" << endl << endl;
+            cout << "Nama     : " << mhs[i].nama << endl;
+            cout << "Gender   : " << mhs[i].gender << endl;
+            cout << "Umur     : " << mhs[i].umur << " tahun" << endl;
+            cout << "Angkatan : " << mhs[i].tahun << endl;
+            cout << "NIM      : " << mhs[i].nim << endl;
+            cout << "Jurusan  : " << mhs[i].jurusan << endl;
+            cout << "Prodi    : " << mhs[i].prodi << endl;
+            cout << "Kelas    : " << mhs[i].kelas << endl;
+            cout << "IPK      : " << mhs[i].ipk << endl;
+            cout << "==============================" << endl;
+        }
+    }
+    if (ketemu == false)
+    {
+        cout << "\ndata tidak ditemukan!" << endl;
+    }
+    skip();
+}
+
+bool cekNama(string nama, string dicari){
+    if (dicari.length() > nama.length()) return false;
+    for (int i = 0; i <= nama.length() - dicari.length(); i++){
+        bool ketemu = true;
+        for (int j = 0; j < dicari.length(); j++){
+            if (nama[i + j] != dicari[j]){
+            ketemu = false;
+            break;
+            }
+        }
+        if (ketemu) return true;
+    }
+    return false;
+}
+
+void cariNama(string dicari)
+{   
+    bersih();
+    bool ketemu;
+    int index = 0;
+    dicari = kapital(dicari);
+    cout << endl;
+    for (int i = 0; i < jumlah_mhs; i++){
+        string nama = kapital(mhs[i].nama);
+        if (cekNama(nama, dicari)){
+            index++;
+            cout << "data ke-" << index << endl;
+            cout << "Nama     : " << mhs[i].nama << endl;
+            cout << "Gender   : " << mhs[i].gender << endl;
+            cout << "Umur     : " << mhs[i].umur << " tahun" << endl;
+            cout << "Angkatan : " << mhs[i].tahun << endl;
+            cout << "NIM      : " << mhs[i].nim << endl;
+            cout << "Jurusan  : " << mhs[i].jurusan << endl;
+            cout << "Prodi    : " << mhs[i].prodi << endl;
+            cout << "Kelas    : " << mhs[i].kelas << endl;
+            cout << "IPK      : " << mhs[i].ipk << endl;
+            cout << "==============================" << endl;
+            ketemu = true;
+        }
+    }
+    if (ketemu){
+        cout << "\nsebanyak " << index << " data ditemukan!\n";
+    }
+    else if (!ketemu){
+            cout << "\ndata tidak ditemukan!" << endl;
+        }
+    skip();
+}
+
+void cariMhs()
+{
+    bersih();
+    string pilihan, nama, nim;
+    if (jumlah_mhs == 0)    // akan keluar jika belum ada mahasiswa
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+        skip();
+        return;
+    }
+    cout << "Pilih jenis pencarian\n\n";
+    cout << "1. NIM\n";
+    cout << "2. Nama\n";
+    cout << "\npilih menu : ";
+    cin >> pilihan;
+    bersih();
+    if (pilihan == "1")
+    {
+        cout << "\nMasukan NIM Mahasiswa : ";
+        cin >> nim;
+        cariNIM(nim);
+    }
+    else if (pilihan == "2")
+    {
+        cout << "\nMasukan Nama Mahasiswa : ";
+        cin >> nama;
+        cariNama(nama);
+    }
+    else
+    {
+        invalid();
+        skip();
+    }
+}
+
+// ==============  FUNGSI PENGHAPUSAN
+
+void hapusSemua()
+{
+    bersih();
+    for (int i = jumlah_mhs; i > 0; i--)
+    {
+    mhs[i-1].nama = mhs[i].nama;
+    mhs[i-1].nim = mhs[i].nim;
+    mhs[i-1].gender = mhs[i].gender;
+    mhs[i-1].umur = mhs[i].umur;
+    mhs[i-1].tahun = mhs[i].tahun;
+    mhs[i-1].jurusan = mhs[i].jurusan;
+    mhs[i-1].prodi = mhs[i].prodi;
+    mhs[i-1].kelas = mhs[i].kelas;
+    mhs[i-1].ipk = mhs[i].ipk;
+    jumlah_mhs--;
+    }
+    cout << "\nSEMUA DATA berhasil dihapus\n";
+    skip();
+}
+
+void hapusPilihan(string jenis)
+{
+    int index, j;
+    hapusJenis = true;
+    daftar_isi(jenis);
+    cout << "masukan index " << jenis << " yang ingin dihapus: ";
+    cin >> index;
+    if((index < 1) || (index > indexTemp))
+    {
+        invalid();
+        return;
+    }
+    for (int i = 0; i < jumlah_mhs; i++)
+    {
+        bool cocok = false;
+        if (jenis == "kelas" && mhs[i].kelas == tempIsi[index-1])
+        {
+            cocok = true;
+        }
+        else if (jenis == "prodi" && mhs[i].prodi == tempIsi[index-1])
+        {
+            cocok = true;
+        }
+        else if (jenis == "jurusan" && mhs[i].jurusan == tempIsi[index-1])
+        {
+            cocok = true;
+        }
+        else if (jenis == "angkatan" && to_string(mhs[i].tahun) == tempIsi[index-1])
+        {
+            cocok = true;
+        }
+        if (cocok)
+        {
+            j = i;
+            for (j; j < jumlah_mhs; j++)
+            {
+                mhs[i].nama = mhs[i+1].nama;
+                mhs[i].nim = mhs[i+1].nim;
+                mhs[i].gender = mhs[i+1].gender;
+                mhs[i].umur = mhs[i+1].umur;
+                mhs[i].tahun = mhs[i+1].tahun;
+                mhs[i].jurusan = mhs[i+1].jurusan;
+                mhs[i].prodi = mhs[i+1].prodi;
+                mhs[i].kelas = mhs[i+1].kelas;
+                mhs[i].ipk = mhs[i+1].ipk;
+            }
+            jumlah_mhs--;
+            i--;
+        }
+    }
+    hapusJenis = false;
+    cout << "\nData " << jenis << " " << tempIsi[index-1] << " berhasil dihapus\n";
+    skip();
+}
+
+void hapusSatuan()
+{
+    int no;
+    string doni;
+    ubah_hapus = true;
+    bersih();
+    tampilkan_data();
+    if (!ubah_hapus) return;
+    cout << "masukan index ke berapa yang ingin dihapus: ";
+    getline(cin, doni);
+    no = stoi(doni);
+    cin >> no;
+    if((no < 1) || (no > indexTemp-1 && indexTemp > 0) || (no > jumlah_mhs))
+    {
+        invalid();
+        return;
+    }
+    if (indexTemp > 0)
+    {
+        for(int i = 0; i < jumlah_mhs; i++)
+        {
+            if (mhs[i].nim == tempData[no-1])
+            {
+                no = i+1;
+                break;
+            }
+        }
+    }
+    no--;
+    for (int i = no; i < jumlah_mhs; i++)
+    {
+        mhs[i].nama = mhs[i+1].nama;
+        mhs[i].nim = mhs[i+1].nim;
+        mhs[i].gender = mhs[i+1].gender;
+        mhs[i].umur = mhs[i+1].umur;
+        mhs[i].tahun = mhs[i+1].tahun;
+        mhs[i].jurusan = mhs[i+1].jurusan;
+        mhs[i].prodi = mhs[i+1].prodi;
+        mhs[i].kelas = mhs[i+1].kelas;
+        mhs[i].ipk = mhs[i+1].ipk;
+    }
+    jumlah_mhs--;
+    ubah_hapus = false;
+    cout << "\nData berhasil dihapus\n";
+    skip();
+}
+
+void hapusMhs(){
+    string pilihan;
+    bersih();
+    if (jumlah_mhs == 0)
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+        skip();
+        return;
+    }
+    cout << "pilih jenis pengapusan data\n\n";
+    cout << "1. Hapus data satu mahasiswa\n";
+    cout << "2. Hapus semua data 1 kelas\n";
+    cout << "3. Hapus semua data 1 prodi\n";
+    cout << "4. Hapus semua data 1 jurusan\n";
+    cout << "5. Hapus semua data 1 angkatan\n";
+    cout << "6. Hapus semua data mahasiswa\n";
+    cout << "7. Kembali ke menu utama\n";
+    cout << "\npilihan : ";
+    getline(cin, pilihan);
+    if(pilihan == "1") hapusSatuan();
+    else if(pilihan == "2") hapusPilihan("kelas");
+    else if(pilihan == "3") hapusPilihan("prodi");
+    else if(pilihan == "4") hapusPilihan("jurusan");
+    else if(pilihan == "5") hapusPilihan("angkatan");
+    else if(pilihan == "6") hapusSemua();
+    else if(pilihan == "7") return;
+    else
+    {
+        invalid();
+        skip();
+        return;
+    }
+    if ((!hapusJenis) || (!ubah_hapus)) return;
+    skip();
+}
+
+// ==============  FUNGSI PENGURUTAN
+
+void urutin(mahasiswa array[], int no, string jenis)
+{
+    for (int i = 0; i < no - 1; i++) 
+    {
+        for (int j = 0; j < no - i - 1; j++) 
+        {
+            bool salahPosisi = false;
+            if ((jenis == "nama-asc") && (array[j].nama > array[j + 1].nama))
+            {
+                salahPosisi = true;
+            }
+            else if ((jenis == "nama-dsc") && (array[j].nama < array[j + 1].nama))
+            {
+                salahPosisi = true;
+            }
+            else if ((jenis == "nim-asc") && (array[j].nim > array[j + 1].nim))
+            {
+                salahPosisi = true;
+            }
+            else if ((jenis == "nim-dsc") && (array[j].nim < array[j + 1].nim))
+            {
+                salahPosisi = true;
+            }
+            if (salahPosisi)
+            {
+                mahasiswa temp = array[j];
+                array[j] = array[j + 1];
+                array[j + 1] = temp;
+            }
+        }
+    }
+}
+
+void sortingMhs()
+{
+    bersih();
+    string pilihan;
+    if (jumlah_mhs == 0)    // akan keluar jika belum ada mahasiswa
+    {
+        cout << "belum ada data, silakan tambahkan dulu!" << endl;
+        skip();
+        return;
+    }
+    cout << "Pilih jenis pengurutan data\n\n";
+    cout << "1. Urutkan Nama (A - Z)\n";
+    cout << "2. Urutkan Nama (Z - A)\n";
+    cout << "3. Urutkan NIM (0 - 9)\n";
+    cout << "4. Urutkan NIM (9 - 0)\n";
+    cout << "5. Kembali ke menu utama\n";
+    cout << "\npilihan : ";
+    getline(cin, pilihan);
+    if(pilihan == "1")
+    {
+        urutin(mhs, jumlah_mhs, "nama-asc");
+    }
+    else if(pilihan == "2")
+    {
+        urutin(mhs, jumlah_mhs, "nama-dsc");
+    }
+    else if(pilihan == "3")
+    {
+        urutin(mhs, jumlah_mhs, "nim-asc");
+    }
+    else if(pilihan == "4")
+    {
+        urutin(mhs, jumlah_mhs, "nim-dsc");
+    }
+    else if(pilihan == "5")
+    {
+        return;
+    }
+    else
+    {
+        invalid();
+        skip();
+        return;
+    }
+    cout << "\nData berhasil diurutkan!\n\n";
+    cout << "Cek perbedaannya pada menu tampilkan data di menu utama\n\n";
+    skip();
+}
+
+// ==============  MAIN MENU
+
+void menu()
+{
+    string pilihan;
+    bersih();
+    cout << "selamat datang!\n\n";
+    do
+    {
+        bersih();
+        warning();
+
+        cout << "pilih menu dibawah ini!\n\n";
+        cout << "1. Tambah mahasiswa baru\n";
+        cout << "2. Ubah data mahasiswa\n";
+        cout << "3. Cari mahasiswa\n";
+        cout << "4. Hapus data mahasiswa\n";
+        cout << "5. Tampilkan data mahasiswa\n";
+        cout << "6. Urutkan data mahasiswa\n";
+        cout << "7. Simpan data mahasiswa\n";
+        cout << "8. Akhiri program\n";
+        cout << "\npilihan: ";
+        getline(cin, pilihan);
+        if (pilihan == "1")
+        {
+            tambahMhs();
+        }
+        else if (pilihan == "2")
+        {
+            ubahMhs();
+        }
+        else if (pilihan == "3")
+        {
+            cariMhs();
+        }
+        else if (pilihan == "4")
+        {
+            hapusMhs();
+        }
+        else if (pilihan == "5")
+        {
+            tampilkan_data();
+        }
+        else if (pilihan == "6")
+        {
+            sortingMhs();
+        }
+        else if (pilihan == "7")
+        {
+            bersih();
+            simpan_data();
+            cout << "Data berhasil disimpan!\n\n";
+            skip();
+        }
+        else if (pilihan == "8") return;
+        else
+        {
+            if (pilihan != "8")
+            {
+                invalid();
+                //cout << "\nTEKEN ENTER KANGGO LANJUT BRO !!" << endl;
+                //cin.get();
+                skip();
+            }
+        }
+    } while (pilihan != "8");
+}
+
+int main()
+{
+    muat_data();
+    menu();
+    simpan_data();
+    cout << "\nprogram berjalan dengan sukses!\n";
+    skip();
+    return 0;
+}
